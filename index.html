@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Guide Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+            animation: slideUp 0.6s ease;
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 1rem;
+        }
+
+        #country-inp {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #country-inp:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        #search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #search-btn:active {
+            transform: translateY(0);
+        }
+
+        .recent-searches {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .recent-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .recent-chip {
+            background: #f1f5f9;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .recent-chip:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #667eea;
+            font-size: 1.1rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .error {
+            background: #fee;
+            color: #c53030;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .flag-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .flag {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .flag:hover {
+            transform: scale(1.02);
+        }
+
+        .country-name {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .info-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .map-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .map-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #667eea;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .map-link:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .search-wrapper {
+                flex-direction: column;
+            }
+
+            #search-btn {
+                width: 100%;
+            }
+
+            .country-name {
+                font-size: 1.5rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Country Explorer</h1>
+            <p>Discover information about any country in the world</p>
+        </div>
+
+        <div class="search-card">
+            <div class="search-wrapper">
+                <input 
+                    type="text" 
+                    id="country-inp" 
+                    placeholder="Enter a country name (e.g., Japan, France, Brazil)..."
+                />
+                <button id="search-btn">Search</button>
+            </div>
+            <div class="recent-searches" id="recentSearches"></div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const searchBtn = document.getElementById('search-btn');
+        const input = document.getElementById('country-inp');
+        const result = document.getElementById('result');
+        const recentSearches = document.getElementById('recentSearches');
+
+        let searchHistory = [];
+
+        // Load search history from localStorage
+        function loadHistory() {
+            const saved = localStorage.getItem('countrySearchHistory');
+            if (saved) {
+                searchHistory = JSON.parse(saved);
+                renderRecentSearches();
+            }
+        }
+
+        // Save search history to localStorage
+        function saveHistory() {
+            localStorage.setItem('countrySearchHistory', JSON.stringify(searchHistory));
+        }
+
+        // Add to search history
+        function addToHistory(country) {
+            if (!searchHistory.includes(country)) {
+                searchHistory.unshift(country);
+                if (searchHistory.length > 5) {
+                    searchHistory.pop();
+                }
+                saveHistory();
+                renderRecentSearches();
+            }
+        }
+
+        // Render recent searches
+        function renderRecentSearches() {
+            if (searchHistory.length === 0) {
+                recentSearches.innerHTML = '';
+                return;
+            }
+
+            recentSearches.innerHTML = `
+                <div class="recent-label">Recent Searches:</div>
+                ${searchHistory.map(country => 
+                    `<div class="recent-chip" onclick="searchCountry('${country}')">${country}</div>`
+                ).join('')}
+            `;
+        }
+
+        // Search country function
+        function searchCountry(countryName) {
+            if (typeof countryName !== 'string') {
+                countryName = input.value.trim();
+            } else {
+                input.value = countryName;
+            }
+
+            if (countryName === '') {
+                result.innerHTML = '<div class="result-card"><div class="error">Please enter a country name</div></div>';
+                return;
+            }
+
+            // Show loading
+            result.innerHTML = '<div class="result-card"><div class="loading">🔍 Searching for country information...</div></div>';
+
+            const API_LINK = `https://restcountries.com/v3.1/name/${countryName}`;
+
+            fetch(API_LINK)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Country not found. Please check the spelling and try again.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const country = data[0];
+                    
+                    // Add to history
+                    addToHistory(country.name.common);
+
+                    // Get currency info
+                    const currency = country.currencies ? Object.values(country.currencies)[0] : null;
+                    const currencyName = currency ? currency.name : 'N/A';
+                    const currencySymbol = currency ? currency.symbol : '';
+
+                    // Get language info
+                    const languages = country.languages ? Object.values(country.languages).join(', ') : 'N/A';
+
+                    // Get timezone info
+                    const timezone = country.timezones ? country.timezones[0] : 'N/A';
+
+                    // Get map link
+                    const mapLink = country.maps?.googleMaps || '#';
+
+                    result.innerHTML = `
+                        <div class="result-card">
+                            <div class="flag-container">
+                                <img src="${country.flags.svg}" class="flag" alt="Flag of ${country.name.common}">
+                            </div>
+                            
+                            <h2 class="country-name">${country.name.common}</h2>
+                            
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">Official Name</div>
+                                    <div class="info-value">${country.name.official}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Capital</div>
+                                    <div class="info-value">${country.capital ? country.capital[0] : 'N/A'}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Region</div>
+                                    <div class="info-value">${country.region}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Subregion</div>
+                                    <div class="info-value">${country.subregion || 'N/A'}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Population</div>
+                                    <div class="info-value">${country.population.toLocaleString()}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Area</div>
+                                    <div class="info-value">${country.area.toLocaleString()} km²</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Currency</div>
+                                    <div class="info-value">${currencyName} ${currencySymbol ? `(${currencySymbol})` : ''}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Languages</div>
+                                    <div class="info-value">${languages}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Timezone</div>
+                                    <div class="info-value">${timezone}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Calling Code</div>
+                                    <div class="info-value">+${country.idd.root}${country.idd.suffixes ? country.idd.suffixes[0] : ''}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="map-section">
+                                <a href="${mapLink}" target="_blank" class="map-link">
+                                    📍 View on Google Maps
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    result.innerHTML = `<div class="result-card"><div class="error">${error.message}</div></div>`;
+                });
+        }
+
+        // Event listeners
+        searchBtn.addEventListener('click', () => searchCountry());
+        
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchCountry();
+            }
+        });
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>
